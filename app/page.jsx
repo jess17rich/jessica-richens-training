@@ -33,20 +33,58 @@ export default function Home(){
   },[])
 
   async function load(uid){
-    setLoading(true); setError("")
-    const [p,s,pr]=await Promise.all([
-      supabase.from("profiles").select("*").eq("id",uid).maybeSingle(),
-      supabase.from("training_sessions").select("*").order("session_date"),
-      supabase.from("session_progress").select("*")
-    ])
-    const err=p.error||s.error||pr.error
-    if(err) setError(err.message)
-    setProfile(p.data||null)
-    setSessions(s.data||[])
-    const map={}; (pr.data||[]).forEach(x=>map[x.session_id]=x); setProgress(map)
-    setView(p.data?.role==="coach"?"coach":"runner")
+  setLoading(true); setError("")
+
+  const p=await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id",uid)
+    .maybeSingle()
+
+  if(p.error){
+    setError(p.error.message)
     setLoading(false)
+    return
   }
+
+  const isCoach=p.data?.role==="coach"
+  let progressUserId=uid
+
+  if(isCoach){
+    const runner=await supabase
+      .from("profiles")
+      .select("id")
+      .eq("role","runner")
+      .limit(1)
+      .maybeSingle()
+
+    if(runner.error){
+      setError(runner.error.message)
+      setLoading(false)
+      return
+    }
+
+    if(runner.data?.id) progressUserId=runner.data.id
+  }
+
+  const [s,pr]=await Promise.all([
+    supabase.from("training_sessions").select("*").order("session_date"),
+    supabase.from("session_progress").select("*").eq("user_id",progressUserId)
+  ])
+
+  const err=s.error||pr.error
+  if(err) setError(err.message)
+
+  setProfile(p.data||null)
+  setSessions(s.data||[])
+
+  const map={}
+  ;(pr.data||[]).forEach(x=>map[x.session_id]=x)
+  setProgress(map)
+
+  setView(isCoach?"coach":"runner")
+  setLoading(false)
+}
 
   async function submitAuth(e){
     e.preventDefault(); setLoading(true); setError("")
