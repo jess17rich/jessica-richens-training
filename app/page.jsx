@@ -51,21 +51,9 @@ export default function Home(){
   let progressUserId=uid
 
   if(isCoach){
-    const runner=await supabase
-      .from("profiles")
-      .select("id")
-      .eq("role","runner")
-      .limit(1)
-      .maybeSingle()
-
-    if(runner.error){
-      setError(runner.error.message)
-      setLoading(false)
-      return
-    }
-
-    if(runner.data?.id) progressUserId=runner.data.id
-  }
+  progressUserId="50cf808a-4493-4ab5-b9bd-e03ae312d7cc"
+}
+  
 
   const [s,pr]=await Promise.all([
     supabase.from("training_sessions").select("*").order("session_date"),
