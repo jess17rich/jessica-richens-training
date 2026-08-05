@@ -79,6 +79,29 @@ export default function Home(){
     setSelected({...selected,coach_note:note})
   }
 
+  async function saveSessionEdits(e){
+    e.preventDefault()
+    if(profile?.role!=="coach") return
+    const form=new FormData(e.currentTarget)
+    const updates={
+      title:String(form.get("title")||"").trim(),
+      distance_text:String(form.get("distance_text")||"").trim(),
+      details:String(form.get("details")||"").trim(),
+      session_date:String(form.get("session_date")||""),
+      session_type:String(form.get("session_type")||"run")
+    }
+    if(!updates.title || !updates.session_date) return setError("Session title and date are required.")
+    const {data,error}=await supabase
+      .from("training_sessions")
+      .update(updates)
+      .eq("id",selected.id)
+      .select()
+      .single()
+    if(error) return setError(error.message)
+    setSessions(sessions.map(s=>s.id===selected.id?data:s))
+    setSelected(data)
+  }
+
   async function saveRunnerNote(id,note){
     const cur=progress[id]||{}
     const payload={session_id:id,user_id:auth.user.id,completed:!!cur.completed,completed_at:cur.completed_at||null,runner_note:note}
@@ -162,7 +185,38 @@ export default function Home(){
         <p>{selected.details}</p>
         {selected.coach_note&&<div className="note"><b>Coach note</b><span>{selected.coach_note}</span></div>}
         {selected.session_type!=="rest"&&<button className="primary" onClick={()=>toggle(selected)}>{progress[selected.id]?.completed?"Mark incomplete":"Mark complete"}</button>}
-        {profile?.role==="coach"&&view==="coach"&&<label>Coach note<textarea defaultValue={selected.coach_note||""} onBlur={e=>saveCoachNote(selected.id,e.target.value)} placeholder="Add a note for Christopher…"/></label>}
+
+        {profile?.role==="coach"&&view==="coach"&&<>
+          <form className="editForm" onSubmit={saveSessionEdits}>
+            <div className="editTitle">Edit session</div>
+            <label>Session name
+              <input name="title" defaultValue={selected.title} required/>
+            </label>
+            <div className="editGrid">
+              <label>Distance
+                <input name="distance_text" defaultValue={selected.distance_text||""} placeholder="e.g. 12 km"/>
+              </label>
+              <label>Type
+                <select name="session_type" defaultValue={selected.session_type}>
+                  <option value="run">Run</option>
+                  <option value="rest">Rest</option>
+                  <option value="race">Race</option>
+                </select>
+              </label>
+            </div>
+            <label>Date
+              <input name="session_date" type="date" defaultValue={selected.session_date} required/>
+            </label>
+            <label>Workout details
+              <textarea name="details" defaultValue={selected.details||""} placeholder="Describe the session…"/>
+            </label>
+            <button className="primary" type="submit">Save session changes</button>
+          </form>
+          <label>Coach note
+            <textarea defaultValue={selected.coach_note||""} onBlur={e=>saveCoachNote(selected.id,e.target.value)} placeholder="Add a note for Christopher…"/>
+          </label>
+        </>}
+
         {profile?.role==="runner"&&<label>Your note<textarea defaultValue={progress[selected.id]?.runner_note||""} onBlur={e=>saveRunnerNote(selected.id,e.target.value)} placeholder="How did it feel?"/></label>}
       </section>
     </div>}
