@@ -214,7 +214,12 @@ export default function Home(){
           </form>
           <label>Coach note
             <textarea defaultValue={selected.coach_note||""} onBlur={e=>saveCoachNote(selected.id,e.target.value)} placeholder="Add a note for Christopher…"/>
-          </label>
+          </label>{progress[selected.id]?.runner_note&&
+  <div className="note">
+    <b>Christopher's feedback</b>
+    <span>{progress[selected.id].runner_note}</span>
+  </div>
+}
         </>}
 
         {profile?.role==="runner"&&<label>Your note<textarea defaultValue={progress[selected.id]?.runner_note||""} onBlur={e=>saveRunnerNote(selected.id,e.target.value)} placeholder="How did it feel?"/></label>}
