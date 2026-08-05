@@ -20,3 +20,20 @@ button,input,textarea{font:inherit}.shell{max-width:520px;margin:auto;padding:20
 .editGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .editForm input,.editForm select,.editForm textarea{width:100%;margin-top:6px;border:1px solid var(--line);background:#091a35;color:#fff;border-radius:12px;padding:12px;outline:none}
 .editForm select{appearance:auto}
+
+/* Mobile session modal scroll fix */
+.overlay{
+  overflow:hidden;
+}
+.sheet{
+  max-height:88dvh;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  padding-bottom:calc(34px + env(safe-area-inset-bottom));
+}
+.sheet::after{
+  content:"";
+  display:block;
+  height:8px;
+}
