@@ -222,7 +222,11 @@ export default function Home(){
         <div className="distance">{selected.distance_text}</div>
         <p>{selected.details}</p>
         {selected.coach_note&&<div className="note"><b>Coach note</b><span>{selected.coach_note}</span></div>}
-        {selected.session_type!=="rest"&&<button className="primary" onClick={()=>toggle(selected)}>{progress[selected.id]?.completed?"Mark incomplete":"Mark complete"}</button>}
+      {profile?.role==="runner"&&selected.session_type!=="rest"&&
+  <button className="primary" onClick={()=>toggle(selected)}>
+    {progress[selected.id]?.completed?"Mark incomplete":"Mark complete"}
+  </button>
+}
 
         {profile?.role==="coach"&&view==="coach"&&<>
           <form className="editForm" onSubmit={saveSessionEdits}>
