@@ -105,13 +105,13 @@ export default function Home(){
     e.preventDefault()
     if(profile?.role!=="coach") return
     const form=new FormData(e.currentTarget)
-    const isThursday=selected.day_name==="Thursday"
+    
     const updates={
       title:String(form.get("title")||"").trim(),
       distance_text:String(form.get("distance_text")||"").trim(),
       details:String(form.get("details")||"").trim(),
       session_date:String(form.get("session_date")||""),
-      session_type:isThursday?"rest":String(form.get("session_type")||"run"),
+      session_type:String(form.get("session_type")||"run"),
       session_slot:String(form.get("session_slot")||"main")
     }
     if(!updates.title || !updates.session_date) return setError("Session title and date are required.")
@@ -278,7 +278,7 @@ const completedKm=runSessions.filter(s=>progress[s.id]?.completed).reduce((total
                 <input name="distance_text" defaultValue={selected.distance_text||""} placeholder="e.g. 12 km or 75 min"/>
               </label>
               <label>Type
-                <select name="session_type" defaultValue={selected.session_type} disabled={selected.day_name==="Thursday"}>
+                <select name="session_type" defaultValue={selected.session_type}>
                   <option value="run">Run</option>
                   <option value="bike">Bike</option>
                   <option value="rest">Rest</option>
