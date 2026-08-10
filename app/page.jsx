@@ -218,11 +218,20 @@ export default function Home(){
 
     {weeks.map(w=>{
       const ws=sessions.filter(s=>s.week_no===w)
+    const runSessions=ws.filter(s=>s.session_type==="run"||s.session_type==="race")
+const km=s=>parseFloat(String(s.distance_text||"0").replace(",","."))
+const plannedKm=runSessions.reduce((total,s)=>total+(km(s)||0),0)
+const completedKm=runSessions.filter(s=>progress[s.id]?.completed).reduce((total,s)=>total+(km(s)||0),0)
       return <section className="week" key={w}>
         <div className="weekHead">
           <div><span>WEEK {w}</span><h2>{ws[0]?.theme}</h2></div>
           <small>{fmt(ws[0]?.session_date)} – {fmt(ws[ws.length-1]?.session_date)}</small>
         </div>
+        <div className="weekSummary">
+  <span>Planned <b>{plannedKm} km</b></span>
+  <span>Completed <b>{completedKm} km</b></span>
+  <span>To go <b>{Math.max(plannedKm-completedKm,0)} km</b></span>
+</div>
         {ws.map(s=>{
           const complete=progress[s.id]?.completed
           const typeLabel=s.session_type==="bike"?"BIKE":s.session_type==="strength"?"S&C":s.session_type==="race"?"RACE":""
